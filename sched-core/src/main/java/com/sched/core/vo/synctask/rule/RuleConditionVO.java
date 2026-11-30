@@ -1,4 +1,4 @@
-package com.sched.core.vo.rule;
+package com.sched.core.vo.synctask.rule;
 
 import lombok.Data;
 

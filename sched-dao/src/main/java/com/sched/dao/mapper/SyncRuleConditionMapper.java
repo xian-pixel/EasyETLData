@@ -1,7 +1,7 @@
 package com.sched.dao.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.sched.dao.entity.rule.SyncRuleCondition;
+import com.sched.dao.entity.synctask.rule.SyncRuleCondition;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

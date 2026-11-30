@@ -5,7 +5,7 @@ import com.sched.annotation.OperLog;
 import com.sched.core.dto.synctask.rule.RuleCreateDTO;
 import com.sched.core.dto.synctask.rule.RuleUpdateDTO;
 import com.sched.core.service.synctask.rule.RuleService;
-import com.sched.core.vo.rule.RuleVO;
+import com.sched.core.vo.synctask.rule.RuleVO;
 import com.sched.entity.dto.vo.Result;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

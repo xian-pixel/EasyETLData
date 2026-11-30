@@ -2,10 +2,10 @@ package com.sched.core.service.synctask.rule;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sched.core.dto.rule.RuleCreateDTO;
-import com.sched.core.dto.rule.RuleUpdateDTO;
-import com.sched.core.vo.rule.RuleVO;
-import com.sched.dao.entity.rule.SyncRule;
+import com.sched.core.dto.synctask.rule.RuleCreateDTO;
+import com.sched.core.dto.synctask.rule.RuleUpdateDTO;
+import com.sched.core.vo.synctask.rule.RuleVO;
+import com.sched.dao.entity.synctask.rule.SyncRule;
 
 import java.util.List;
 
