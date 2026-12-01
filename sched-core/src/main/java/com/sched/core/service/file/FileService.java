@@ -23,8 +23,14 @@ public interface FileService {
     /** 当前用户文件分页 */
     IPage<FileVO> pageFiles(int pageNum, int pageSize);
 
-    /** 下载/预览：返回元数据与文件流，流由调用方关闭 */
+    /** 下载：返回元数据与文件流，流由调用方关闭 */
     FileContent download(Long fileId);
+
+    /**
+     * 预览：校验文件归属与扩展名白名单后，返回元数据、文件流和响应 MIME。
+     * 流由调用方关闭。
+     */
+    FileContent preview(Long fileId);
 
     /** 逻辑删除，仅允许操作自己的文件 */
     void delete(Long fileId);

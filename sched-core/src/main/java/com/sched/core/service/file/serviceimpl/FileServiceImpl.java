@@ -18,6 +18,7 @@ import com.sched.enmu.ResultValue;
 import com.sched.enmu.StorageType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -27,6 +28,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -48,6 +50,17 @@ public class FileServiceImpl implements FileService {
     private static final Set<String> IMAGE_EXT = Set.of("jpg", "jpeg", "png", "gif", "webp");
     /** 普通附件允许的类型 */
     private static final Set<String> DOC_EXT = Set.of("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "zip");
+    /** 预览白名单：只放行可安全内联展示的格式，HTML/SVG/脚本类一律不放行 */
+    private static final Map<String, MediaType> PREVIEW_MEDIA_TYPES = Map.of(
+            "jpg", MediaType.IMAGE_JPEG,
+            "jpeg", MediaType.IMAGE_JPEG,
+            "png", MediaType.IMAGE_PNG,
+            "gif", MediaType.IMAGE_GIF,
+            "webp", MediaType.parseMediaType("image/webp"),
+            "pdf", MediaType.APPLICATION_PDF,
+            "docx", MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+            "xlsx", MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    );
     /** 业务类型白名单，防止按前端传值创建任意目录 */
     private static final Set<String> BIZ_TYPES = Set.of(
             FileBizType.AVATAR.getCode(),
@@ -141,6 +154,16 @@ public class FileServiceImpl implements FileService {
     }
 
     @Override
+    public FileContent preview(Long fileId) {
+        FileRecord record = requireOwnedFile(fileId);
+        MediaType mediaType = PREVIEW_MEDIA_TYPES.get(normalizeExt(record));
+        if (mediaType == null) {
+            throw new BizException(ResultValue.PARAM_FORMAT_ERROR, "该文件不支持在线预览，请下载查看");
+        }
+        return new FileContent(record, fileStorage.load(record.getObjectKey()), mediaType);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long fileId) {
         requireOwnedFile(fileId);
@@ -150,6 +173,15 @@ public class FileServiceImpl implements FileService {
                 .set(FileRecord::getDeleted, System.currentTimeMillis())
                 .set(FileRecord::getStatus, EnableStatus.DISABLED.getIntCode()));
         log.info("逻辑删除文件 fileId={}", fileId);
+    }
+
+    /** 历史数据 ext 可能为空，兜底从原始文件名取扩展名并统一小写 */
+    private String normalizeExt(FileRecord record) {
+        String ext = record.getExt();
+        if (!StringUtils.hasText(ext) && record.getOriginalName() != null) {
+            ext = StringUtils.getFilenameExtension(record.getOriginalName());
+        }
+        return ext == null ? "" : ext.toLowerCase(Locale.ROOT);
     }
 
     /**

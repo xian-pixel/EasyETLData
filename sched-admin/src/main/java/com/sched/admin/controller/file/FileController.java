@@ -5,10 +5,8 @@ import com.sched.annotation.OperLog;
 import com.sched.core.dto.file.FileContent;
 import com.sched.core.service.file.FileService;
 import com.sched.core.vo.file.FileVO;
-import com.sched.core.support.BizException;
 import com.sched.dao.entity.file.FileRecord;
 import com.sched.entity.dto.vo.Result;
-import com.sched.enmu.ResultValue;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.InputStreamResource;
@@ -72,19 +70,15 @@ public class FileController {
                 .body(new InputStreamResource(content.stream()));
     }
 
-    /** 预览：仅允许图片内联展示，其余一律拒绝，避免 SVG/HTML 反射型 XSS */
+    /** 预览：按扩展名白名单放行，避免 HTML/SVG 等可内联执行内容 */
     @GetMapping("/{fileId}/preview")
     public ResponseEntity<InputStreamResource> preview(@PathVariable Long fileId) {
-        FileContent content = fileService.download(fileId);
+        FileContent content = fileService.preview(fileId);
         FileRecord meta = content.meta();
-        String contentType = meta.getContentType();
-        if (contentType == null || !contentType.toLowerCase().startsWith("image/")) {
-            throw new BizException(ResultValue.PARAM_FORMAT_ERROR, "该文件不支持在线预览，请下载查看");
-        }
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename*=UTF-8''" + encodeFileName(meta))
                 .header("X-Content-Type-Options", "nosniff")
-                .contentType(MediaType.parseMediaType(contentType))
+                .contentType(content.mediaType())
                 .contentLength(meta.getFileSize() == null ? -1 : meta.getFileSize())
                 .body(new InputStreamResource(content.stream()));
     }

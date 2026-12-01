@@ -129,7 +129,7 @@ mvn -pl sched-admin spring-boot:run
 | POST | `/api/file/upload` | 上传文件（扩展名白名单 + 大小校验） | ✔ |
 | GET | `/api/file/page` | 本人文件分页 | - |
 | GET | `/api/file/{fileId}/download` | 下载（强制 attachment + 归属校验） | ✔ |
-| GET | `/api/file/{fileId}/preview` | 预览（仅图片） | - |
+| GET | `/api/file/{fileId}/preview` | 预览（图片/PDF/DOCX/XLSX） | - |
 | DELETE | `/api/file/{fileId}` | 删除文件记录与磁盘对象 | ✔ |
 | GET | `/api/oper-log/page` | 操作日志分页（关键字） | - |
 
@@ -191,7 +191,7 @@ sched-platform
 - `.gitignore` 已忽略 `data/` 上传目录与 `target/`，不要把用户上传物提交进仓库。
 - 数据库口令不落仓库明文：使用 `MYSQL_PASSWORD` 环境变量或配置中心加密项。
 - 当前**尚未接入鉴权**，`CurrentUserProvider` 使用本地固定用户实现；接入 Spring Security + JWT 后需替换该实现，并给操作日志查询等管理接口加角色限制。
-- 下载接口强制 `Content-Disposition: attachment`，预览仅放行图片类型，避免 XSS。
+- 下载接口强制 `Content-Disposition: attachment`；预览按扩展名白名单放行图片/PDF/DOCX/XLSX，HTML/SVG/脚本类文件不内联展示，避免 XSS。
 
 ## 已知限制
 

@@ -1,5 +1,6 @@
 package com.sched.core.vo.operlog;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -10,8 +11,12 @@ import java.time.LocalDateTime;
 @Data
 public class OperLogVO {
 
+    /** 雪花 ID，序列化为字符串，避免 JS Number 精度丢失 */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long logId;
 
+    /** 操作人雪花 ID，同样字符串化 */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long userId;
 
     private String username;

@@ -1,5 +1,6 @@
 package com.sched.core.vo.user;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -10,6 +11,8 @@ import java.time.LocalDateTime;
 @Data
 public class UserVO {
 
+    /** 雪花 ID，序列化为字符串，避免 JS Number 精度丢失 */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long userId;
 
     private String username;
@@ -19,6 +22,7 @@ public class UserVO {
     private String realName;
 
     /** 头像文件ID，前端据此调 /api/file/{fileId}/preview 展示 */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long avatarFileId;
 
     private String mobile;
