@@ -19,13 +19,7 @@ export const menuRoutes: (RouteRecordRaw & { meta: RouteMeta })[] = [
     path: 'task',
     name: 'task',
     component: () => import('@/views/SyncTaskView.vue'),
-    meta: { title: '同步任务', desc: '维护源表到目标表的同步配置', icon: 'Connection', group: '数据同步' }
-  },
-  {
-    path: 'rule',
-    name: 'rule',
-    component: () => import('@/views/RuleView.vue'),
-    meta: { title: '规则管理', desc: '配置字段清洗与赋值规则', icon: 'SetUp', group: '数据同步' }
+    meta: { title: '同步任务', desc: '维护同步配置与清洗规则', icon: 'Connection', group: '数据同步' }
   },
   {
     path: 'dev',

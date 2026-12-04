@@ -2,16 +2,13 @@
   <div class="page">
     <div class="card">
       <div class="card-head">
-        <div>
-          <h3 class="card-title">上传文件</h3>
-          <p class="card-desc">上传后的文件仅当前账号可见，下载与删除都会记入操作日志</p>
-        </div>
+        <h3 class="card-title">上传文件</h3>
       </div>
       <el-upload drag :show-file-list="false" :http-request="doUpload" :before-upload="beforeUpload"
                  :disabled="uploading">
-        <el-icon class="big" style="font-size:34px;color:#a5b4fc"><UploadFilled /></el-icon>
-        <div class="hint" style="margin-top:6px">拖拽文件到此处，或 <span style="color:#4f46e5">点击选择</span></div>
-        <p class="hint" style="margin-top:6px">单个文件不超过 10MB</p>
+        <el-icon class="big" style="font-size:28px;color:#9c9da4"><UploadFilled /></el-icon>
+        <div class="hint" style="margin-top:8px">拖拽文件到此处，或 <span style="color:#17181c">点击选择</span></div>
+        <p class="hint" style="margin-top:4px">单文件 ≤ 10MB</p>
       </el-upload>
     </div>
 
@@ -19,7 +16,7 @@
       <div class="toolbar">
         <div class="toolbar-left">
           <h3 class="card-title">我的文件</h3>
-          <el-tag effect="plain" type="info" size="small">共 {{ total }} 个</el-tag>
+          <span class="hint">共 {{ total }} 个</span>
         </div>
         <div class="toolbar-right">
           <el-button circle @click="load"><el-icon><Refresh /></el-icon></el-button>
@@ -30,7 +27,7 @@
         <el-table-column label="文件名" min-width="260">
           <template #default="scope">
             <div style="display:flex;align-items:center;gap:8px">
-              <el-icon style="color:#64748b"><Document /></el-icon>
+              <el-icon style="color:#9c9da4"><Document /></el-icon>
               <span style="word-break:break-all">{{ scope.row.originalName }}</span>
             </div>
           </template>
@@ -56,7 +53,7 @@
             <el-button link type="danger" @click="remove(scope.row)">删除</el-button>
           </template>
         </el-table-column>
-        <template #empty><div class="empty-hint">还没有上传任何文件</div></template>
+        <template #empty><div class="empty-hint">暂无数据</div></template>
       </el-table>
 
       <el-pagination v-model:current-page="pageNum" v-model:page-size="pageSize"

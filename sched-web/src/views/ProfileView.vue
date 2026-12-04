@@ -16,7 +16,6 @@
               <el-icon><Upload /></el-icon><span style="margin-left:4px">更换头像</span>
             </el-button>
           </el-upload>
-          <p class="hint">支持 JPG / PNG / GIF / WEBP，单文件不超过 2MB</p>
         </div>
         <div class="profile-stats">
           <div><span>登录账号</span><strong>{{ me.username || '-' }}</strong></div>
@@ -29,10 +28,7 @@
       <div class="page" style="gap:18px">
         <div class="card">
           <div class="card-head">
-            <div>
-              <h3 class="card-title">基本资料</h3>
-              <p class="card-desc">用户名与密码请分别通过账号注册与下方密码模块维护</p>
-            </div>
+            <h3 class="card-title">基本资料</h3>
           </div>
           <el-form ref="infoRef" :model="info" :rules="infoRules" label-width="88px">
             <el-row :gutter="16">
@@ -84,10 +80,7 @@
 
         <div class="card">
           <div class="card-head">
-            <div>
-              <h3 class="card-title">修改密码</h3>
-              <p class="card-desc">新密码长度 8-64 位，修改成功后请使用新密码登录</p>
-            </div>
+            <h3 class="card-title">修改密码</h3>
           </div>
           <el-form ref="pwdRef" :model="pwd" :rules="pwdRules" label-width="88px">
             <el-row :gutter="16">

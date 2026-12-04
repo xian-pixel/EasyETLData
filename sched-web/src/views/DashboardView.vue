@@ -1,29 +1,19 @@
 <template>
   <div class="page">
-    <div class="stat-grid">
-      <div class="stat-card"
-           v-for="c in cards"
-           :key="c.key"
-           :style="{ '--grad': c.grad, '--tint': c.tint }">
-        <div class="stat-icon"><el-icon><component :is="c.icon" /></el-icon></div>
-        <div class="stat-body">
-          <span class="stat-label">{{ c.label }}</span>
-          <strong class="stat-value">{{ c.value }}</strong>
-          <span class="stat-foot">{{ c.foot }}</span>
-        </div>
+    <div class="kpi-strip">
+      <div class="kpi-item" v-for="c in cards" :key="c.key">
+        <span class="kpi-label">{{ c.label }}</span>
+        <strong class="kpi-value">{{ c.value }}</strong>
       </div>
     </div>
 
     <div class="grid-2-1">
       <div class="card">
         <div class="card-head">
-          <div>
-            <h3 class="card-title">最近操作</h3>
-            <p class="card-desc">来自操作日志表的最近写操作审计</p>
-          </div>
+          <h3 class="card-title">最近操作</h3>
           <div class="action-row">
-            <el-button text type="primary" @click="router.push({ name: 'log' })">查看全部</el-button>
-            <el-button text @click="load">刷新</el-button>
+            <el-button link type="primary" @click="router.push({ name: 'log' })">查看全部</el-button>
+            <el-button link @click="load">刷新</el-button>
           </div>
         </div>
         <el-table :data="logs" size="small" v-loading="loading">
@@ -33,43 +23,26 @@
           <el-table-column prop="module" label="模块" width="100" />
           <el-table-column prop="action" label="动作" min-width="130" show-overflow-tooltip />
           <el-table-column prop="username" label="操作人" width="100" />
-          <el-table-column label="结果" width="80" align="center">
+          <el-table-column label="结果" width="90">
             <template #default="scope">
-              <el-tag size="small" effect="light" :type="scope.row.resultStatus === 1 ? 'success' : 'danger'">
+              <span class="status-text" :class="scope.row.resultStatus === 1 ? 'ok' : 'fail'">
                 {{ scope.row.resultStatus === 1 ? '成功' : '失败' }}
-              </el-tag>
+              </span>
             </template>
           </el-table-column>
-          <template #empty><div class="empty-hint">暂无操作记录</div></template>
+          <template #empty><div class="empty-hint">暂无记录</div></template>
         </el-table>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <div>
-            <h3 class="card-title">运行状态</h3>
-            <p class="card-desc">服务与数据库实时探测</p>
-          </div>
+          <h3 class="card-title">运行状态</h3>
         </div>
         <div class="detail-grid" style="grid-template-columns:1fr">
-          <div class="detail-item"><span class="k">服务状态</span><span class="v">{{ health.status === 'ok' ? '正常' : '未知' }}</span></div>
+          <div class="detail-item"><span class="k">服务</span><span class="v">{{ health.status === 'ok' ? '正常' : '未知' }}</span></div>
           <div class="detail-item"><span class="k">数据库</span><span class="v">{{ dbText }}</span></div>
           <div class="detail-item"><span class="k">当前账号</span><span class="v">{{ me.username || '-' }}</span></div>
           <div class="detail-item"><span class="k">探测时间</span><span class="v">{{ probeTime }}</span></div>
-        </div>
-        <div style="margin-top:18px">
-          <p class="hint" style="margin-bottom:10px">常用入口</p>
-          <div class="action-row">
-            <el-button type="primary" plain @click="router.push({ name: 'task' })">
-              <el-icon><Connection /></el-icon><span style="margin-left:4px">同步任务</span>
-            </el-button>
-            <el-button plain @click="router.push({ name: 'rule' })">
-              <el-icon><SetUp /></el-icon><span style="margin-left:4px">规则管理</span>
-            </el-button>
-            <el-button plain @click="router.push({ name: 'dev' })">
-              <el-icon><Cpu /></el-icon><span style="margin-left:4px">调试面板</span>
-            </el-button>
-          </div>
         </div>
       </div>
     </div>
@@ -92,10 +65,10 @@ const health = ref<any>({})
 const probeTime = ref('-')
 
 const cards = ref([
-  { key: 'task', label: '同步任务', value: '-', foot: '已配置任务数', icon: 'Connection', grad: 'linear-gradient(135deg,#6366f1,#4338ca)', tint: '#eef2ff' },
-  { key: 'rule', label: '清洗规则', value: '-', foot: '规则总数', icon: 'SetUp', grad: 'linear-gradient(135deg,#0ea5e9,#0369a1)', tint: '#e0f2fe' },
-  { key: 'file', label: '我的文件', value: '-', foot: '上传文件总数', icon: 'Folder', grad: 'linear-gradient(135deg,#10b981,#047857)', tint: '#d1fae5' },
-  { key: 'log', label: '操作日志', value: '-', foot: '审计记录总数', icon: 'Document', grad: 'linear-gradient(135deg,#f59e0b,#b45309)', tint: '#fef3c7' }
+  { key: 'task', label: '同步任务', value: '-' },
+  { key: 'rule', label: '清洗规则', value: '-' },
+  { key: 'file', label: '我的文件', value: '-' },
+  { key: 'log', label: '操作日志', value: '-' }
 ])
 
 const dbText = computed(() => {

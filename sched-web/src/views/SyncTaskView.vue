@@ -12,7 +12,7 @@
         </div>
         <div class="toolbar-right">
           <el-button type="primary" @click="openCreate">
-            <el-icon><Plus /></el-icon><span style="margin-left:4px">新增任务</span>
+            <el-icon><Plus /></el-icon><span class="btn-text">新增任务</span>
           </el-button>
           <el-button circle @click="load"><el-icon><Refresh /></el-icon></el-button>
         </div>
@@ -25,15 +25,13 @@
         <el-table-column label="同步链路" min-width="230">
           <template #default="scope">
             <span class="mono">{{ scope.row.sourceTable }}</span>
-            <el-icon style="margin:0 6px;vertical-align:middle;color:#94a3b8"><Right /></el-icon>
+            <el-icon class="link-arrow"><Right /></el-icon>
             <span class="mono">{{ scope.row.targetTable }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="类型" width="110" align="center">
+        <el-table-column label="类型" width="110">
           <template #default="scope">
-            <el-tag size="small" effect="light" :type="scope.row.syncType === 'FULL' ? 'primary' : 'warning'">
-              {{ scope.row.syncType }}
-            </el-tag>
+            <el-tag size="small" effect="plain">{{ scope.row.syncType }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="batchSize" label="批次大小" width="100" align="right" />
@@ -52,7 +50,7 @@
             <el-button link type="danger" @click="remove(scope.row)">删除</el-button>
           </template>
         </el-table-column>
-        <template #empty><div class="empty-hint">暂无同步任务，点击右上角新增</div></template>
+        <template #empty><div class="empty-hint">暂无数据</div></template>
       </el-table>
 
       <el-pagination v-model:current-page="pageNum" v-model:page-size="pageSize"
@@ -61,56 +59,86 @@
                      @current-change="load" @size-change="onSizeChange" />
     </div>
 
-    <el-dialog v-model="dialogVisible" :title="isEdit ? '编辑同步任务' : '新增同步任务'" width="620px"
+    <el-dialog v-model="dialogVisible" class="task-dialog" width="900px" top="5vh"
+               :title="isEdit ? '编辑同步任务' : '新增同步任务'"
                :close-on-click-modal="false" @closed="resetForm">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="104px">
-        <el-form-item label="任务编码" prop="taskCode">
-          <el-input v-model="form.taskCode" :disabled="isEdit" placeholder="如 M_TAX_BILL_SYNC" />
-        </el-form-item>
-        <el-form-item label="源表" prop="sourceTable">
-          <el-input v-model="form.sourceTable" placeholder="Oracle 源表名" />
-        </el-form-item>
-        <el-form-item label="目标表" prop="targetTable">
-          <el-input v-model="form.targetTable" placeholder="MySQL 目标表名" />
-        </el-form-item>
-        <el-form-item label="同步类型" prop="syncType">
-          <el-select v-model="form.syncType" style="width:100%">
-            <el-option label="FULL · 全量" value="FULL" />
-            <el-option label="INCREMENTAL · 增量（当前未落地）" value="INCREMENTAL" disabled />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="批次大小" prop="batchSize">
-          <el-input-number v-model="form.batchSize" :min="1" :max="100000" :step="500" controls-position="right" style="width:100%" />
-        </el-form-item>
-        <el-form-item label="业务主键" prop="bizKey">
-          <el-input v-model="form.bizKey" placeholder="多列用逗号分隔，如 bill_no,item_no" />
-        </el-form-item>
-        <el-form-item label="分片总数" prop="shardTotal">
-          <el-input-number v-model="form.shardTotal" :min="1" :max="64" controls-position="right" style="width:100%" />
-        </el-form-item>
-        <el-form-item label="阻塞策略" prop="blockStrategy">
-          <el-input v-model="form.blockStrategy" placeholder="默认 SERIAL" />
-        </el-form-item>
-      </el-form>
-      <p class="hint">表名与列名只允许字母、数字、下划线，服务端会再校验一次并核对白名单。</p>
+      <div class="dlg-section">
+        <div class="section-head">
+          <h3>基本信息</h3>
+        </div>
+        <el-form ref="formRef" class="form-grid" :model="form" :rules="rules" label-width="92px">
+          <el-form-item label="任务编码" prop="taskCode">
+            <el-input v-model="form.taskCode" :disabled="isEdit" placeholder="如 M_TAX_BILL_SYNC" />
+          </el-form-item>
+          <el-form-item label="同步类型" prop="syncType">
+            <el-select v-model="form.syncType" style="width:100%">
+              <el-option label="FULL · 全量" value="FULL" />
+              <el-option label="INCREMENTAL · 增量（未落地）" value="INCREMENTAL" disabled />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="源表" prop="sourceTable">
+            <el-input v-model="form.sourceTable" placeholder="Oracle 源表名" />
+          </el-form-item>
+          <el-form-item label="目标表" prop="targetTable">
+            <el-input v-model="form.targetTable" placeholder="MySQL 目标表名" />
+          </el-form-item>
+          <el-form-item label="业务主键" prop="bizKey" class="span-2">
+            <el-input v-model="form.bizKey" placeholder="多列用逗号分隔，如 bill_no,item_no" />
+          </el-form-item>
+          <el-form-item label="批次大小" prop="batchSize">
+            <el-input-number v-model="form.batchSize" :min="1" :max="100000" :step="500"
+                             controls-position="right" style="width:100%" />
+          </el-form-item>
+          <el-form-item label="分片总数" prop="shardTotal">
+            <el-input-number v-model="form.shardTotal" :min="1" :max="64"
+                             controls-position="right" style="width:100%" />
+          </el-form-item>
+          <el-form-item label="阻塞策略" prop="blockStrategy">
+            <el-input v-model="form.blockStrategy" placeholder="默认 SERIAL" />
+          </el-form-item>
+        </el-form>
+      </div>
+
+      <hr class="section-rule" />
+
+      <div class="dlg-section">
+        <RuleEditor v-model="ruleDrafts" />
+      </div>
+
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitting" @click="submit">保存</el-button>
+        <el-button type="primary" :loading="submitting" @click="submit">
+          {{ isEdit ? '保存修改' : '创建任务' }}
+        </el-button>
       </template>
     </el-dialog>
 
-    <el-drawer v-model="detailVisible" title="任务详情" size="460px">
-      <div v-loading="detailLoading" class="detail-grid" style="grid-template-columns:1fr">
-        <div class="detail-item"><span class="k">任务 ID</span><span class="v">{{ detail.taskId }}</span></div>
-        <div class="detail-item"><span class="k">任务编码</span><span class="v">{{ detail.taskCode }}</span></div>
-        <div class="detail-item"><span class="k">源表</span><span class="v">{{ detail.sourceTable }}</span></div>
-        <div class="detail-item"><span class="k">目标表</span><span class="v">{{ detail.targetTable }}</span></div>
-        <div class="detail-item"><span class="k">同步类型</span><span class="v">{{ detail.syncType }}</span></div>
-        <div class="detail-item"><span class="k">批次大小</span><span class="v">{{ detail.batchSize }}</span></div>
-        <div class="detail-item"><span class="k">业务主键</span><span class="v">{{ detail.bizKey }}</span></div>
-        <div class="detail-item"><span class="k">分片总数</span><span class="v">{{ detail.shardTotal }}</span></div>
-        <div class="detail-item"><span class="k">阻塞策略</span><span class="v">{{ detail.blockStrategy }}</span></div>
-        <div class="detail-item"><span class="k">启用状态</span><span class="v">{{ detail.enableStatus === '1' ? '启用' : '停用' }}</span></div>
+    <el-drawer v-model="detailVisible" title="任务详情" size="480px">
+      <div v-loading="detailLoading">
+        <div class="detail-grid" style="grid-template-columns:1fr">
+          <div class="detail-item"><span class="k">任务 ID</span><span class="v">{{ detail.taskId }}</span></div>
+          <div class="detail-item"><span class="k">任务编码</span><span class="v">{{ detail.taskCode }}</span></div>
+          <div class="detail-item"><span class="k">源表</span><span class="v">{{ detail.sourceTable }}</span></div>
+          <div class="detail-item"><span class="k">目标表</span><span class="v">{{ detail.targetTable }}</span></div>
+          <div class="detail-item"><span class="k">同步类型</span><span class="v">{{ detail.syncType }}</span></div>
+          <div class="detail-item"><span class="k">批次大小</span><span class="v">{{ detail.batchSize }}</span></div>
+          <div class="detail-item"><span class="k">业务主键</span><span class="v">{{ detail.bizKey }}</span></div>
+          <div class="detail-item"><span class="k">分片总数</span><span class="v">{{ detail.shardTotal }}</span></div>
+          <div class="detail-item"><span class="k">阻塞策略</span><span class="v">{{ detail.blockStrategy }}</span></div>
+          <div class="detail-item"><span class="k">启用状态</span><span class="v">{{ detail.enableStatus === '1' ? '启用' : '停用' }}</span></div>
+        </div>
+
+        <div class="rule-group-head detail-rule-head">
+          <h4>清洗规则（启用 {{ detailRules.length }} 条）</h4>
+        </div>
+        <div v-if="detailRules.length === 0" class="rule-tip">无启用规则</div>
+        <div v-else class="detail-rule-list">
+          <div v-for="r in detailRules" :key="r.ruleId" class="detail-rule-item">
+            <span class="seq">{{ r.priority }}</span>
+            <span class="nm">{{ r.ruleName || '未命名规则' }}</span>
+            <span class="meta">{{ (r.conditions || []).length }} 条件 · {{ (r.assignments || []).length }} 动作</span>
+          </div>
+        </div>
       </div>
     </el-drawer>
   </div>
@@ -120,6 +148,8 @@
 import { inject, onMounted, reactive, ref, watch, type Ref } from 'vue'
 import { ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import api from '@/api/http'
+import RuleEditor from '@/components/RuleEditor.vue'
+import type { RuleDraft } from '@/types/rule'
 
 const refreshKey = inject<Ref<number>>('refreshKey', ref(0))
 
@@ -135,9 +165,14 @@ const isEdit = ref(false)
 const submitting = ref(false)
 const formRef = ref<FormInstance>()
 
+const ruleDrafts = ref<RuleDraft[]>([])
+/** 编辑前该任务已存在的规则 ID，保存时用于识别被移除的规则 */
+const originalRuleIds = ref<string[]>([])
+
 const detailVisible = ref(false)
 const detailLoading = ref(false)
 const detail = ref<any>({})
+const detailRules = ref<any[]>([])
 
 function emptyForm() {
   return {
@@ -210,12 +245,62 @@ function onSizeChange(): void {
 function resetForm(): void {
   Object.assign(form, emptyForm())
   isEdit.value = false
+  ruleDrafts.value = []
+  originalRuleIds.value = []
   formRef.value?.clearValidate()
 }
 
 function openCreate(): void {
   resetForm()
   dialogVisible.value = true
+}
+
+interface RuleVO {
+  ruleId: string
+  ruleName?: string
+  priority?: number
+  enableStatus?: string
+  conditions?: any[]
+  assignments?: any[]
+}
+
+function toDraft(vo: RuleVO): RuleDraft {
+  return {
+    ruleId: vo.ruleId,
+    ruleName: vo.ruleName || '',
+    priority: vo.priority ?? 0,
+    enableStatus: vo.enableStatus || '1',
+    conditions: (vo.conditions || []).map((c: any) => ({
+      areaNum: c.areaNum,
+      propertyName: c.propertyName,
+      operator: c.operator,
+      value: c.value,
+      valueType: c.valueType,
+      sortNo: c.sortNo
+    })),
+    assignments: (vo.assignments || []).map((a: any) => ({
+      targetColumn: a.targetColumn,
+      valueType: a.valueType,
+      value: a.value,
+      sortNo: a.sortNo,
+      enableStatus: a.enableStatus
+    }))
+  }
+}
+
+/** 拉取任务下全部规则（含停用），逐条补全条件与动作 */
+async function loadRuleDrafts(taskId: string): Promise<void> {
+  ruleDrafts.value = []
+  originalRuleIds.value = []
+  const page = await api
+    .get(`/api/rule/page?pageNum=1&pageSize=200&taskId=${encodeURIComponent(taskId)}`, { silent: true })
+    .catch(() => null)
+  const heads: RuleVO[] = (page && page.records) || []
+  const details = await Promise.all(
+    heads.map((h) => api.get(`/api/rule/${h.ruleId}`, { silent: true }).catch(() => null))
+  )
+  ruleDrafts.value = details.filter(Boolean).map((vo) => toDraft(vo as RuleVO))
+  originalRuleIds.value = heads.map((h) => h.ruleId)
 }
 
 async function openEdit(row: any): Promise<void> {
@@ -233,38 +318,101 @@ async function openEdit(row: any): Promise<void> {
     blockStrategy: data.blockStrategy
   })
   isEdit.value = true
+  await loadRuleDrafts(row.taskId)
   dialogVisible.value = true
+}
+
+function validateRules(): boolean {
+  for (let i = 0; i < ruleDrafts.value.length; i += 1) {
+    const rule = ruleDrafts.value[i]
+    if (!rule.ruleName || !rule.ruleName.trim()) {
+      api.notify(`第 ${i + 1} 条规则缺少名称`)
+      return false
+    }
+    for (let j = 0; j < rule.conditions.length; j += 1) {
+      const c = rule.conditions[j]
+      if (!c.propertyName || !c.propertyName.trim() || !c.operator || !c.valueType) {
+        api.notify(`第 ${i + 1} 条规则的第 ${j + 1} 个条件缺少字段名 / 比较符 / 值类型`)
+        return false
+      }
+    }
+    for (let k = 0; k < rule.assignments.length; k += 1) {
+      const a = rule.assignments[k]
+      if (!a.targetColumn || !a.targetColumn.trim() || !a.valueType) {
+        api.notify(`第 ${i + 1} 条规则的第 ${k + 1} 个动作缺少目标列 / 值类型`)
+        return false
+      }
+    }
+  }
+  return true
+}
+
+/** 先保存任务头拿到 taskId，再逐条落库规则，最后删除被移除的旧规则 */
+async function persistRules(taskId: string): Promise<void> {
+  const keepIds: string[] = []
+  for (const rule of ruleDrafts.value) {
+    const body = {
+      ruleName: rule.ruleName.trim(),
+      priority: rule.priority,
+      enableStatus: rule.enableStatus,
+      conditions: rule.conditions,
+      assignments: rule.assignments
+    }
+    if (rule.ruleId) {
+      await api.put(`/api/rule/${rule.ruleId}`, body)
+      keepIds.push(rule.ruleId)
+    } else {
+      const newId = await api.post<string>('/api/rule', { taskId, ...body })
+      if (newId) {
+        rule.ruleId = newId
+        keepIds.push(newId)
+      }
+    }
+  }
+  const removed = originalRuleIds.value.filter((id) => !keepIds.includes(id))
+  for (const id of removed) {
+    await api.del(`/api/rule/${id}`)
+  }
+  originalRuleIds.value = keepIds
 }
 
 async function submit(): Promise<void> {
   if (!formRef.value) return
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) return
+  if (!valid || !validateRules()) return
 
   submitting.value = true
-  const body: Record<string, any> = {
-    sourceTable: form.sourceTable,
-    targetTable: form.targetTable,
-    syncType: form.syncType,
-    batchSize: form.batchSize,
-    bizKey: form.bizKey,
-    shardTotal: form.shardTotal,
-    blockStrategy: form.blockStrategy
-  }
+  let taskSaved = false
   try {
-    if (isEdit.value) {
-      await api.put(`/api/sync-task/${form.taskId}`, body)
-      api.notify('任务已更新', 'success')
-    } else {
-      body.taskCode = form.taskCode
-      await api.post('/api/sync-task', body)
-      api.notify('任务已创建', 'success')
-      pageNum.value = 1
+    let taskId = form.taskId
+    const taskBody = {
+      sourceTable: form.sourceTable,
+      targetTable: form.targetTable,
+      syncType: form.syncType,
+      batchSize: form.batchSize,
+      bizKey: form.bizKey,
+      shardTotal: form.shardTotal,
+      blockStrategy: form.blockStrategy
     }
+    if (isEdit.value) {
+      await api.put(`/api/sync-task/${taskId}`, taskBody)
+    } else {
+      const created = await api.post<string>('/api/sync-task', { ...taskBody, taskCode: form.taskCode })
+      taskId = created || ''
+      if (!taskId) throw new Error('任务创建失败：服务端未返回 taskId')
+    }
+    taskSaved = true
+
+    await persistRules(taskId)
+
+    api.notify(isEdit.value ? '任务与规则已更新' : '任务与规则已创建', 'success')
+    if (!isEdit.value) pageNum.value = 1
     dialogVisible.value = false
     load()
   } catch {
-    // 错误已由请求层统一提示
+    if (taskSaved) {
+      api.notify('任务已保存，但规则保存失败，请重新编辑补齐', 'warning')
+    }
   }
   submitting.value = false
 }
@@ -282,7 +430,7 @@ async function onStatusChange(row: any, value: any): Promise<void> {
 async function remove(row: any): Promise<void> {
   try {
     await ElMessageBox.confirm(
-      `确定删除任务「${row.taskCode}」？该操作为逻辑删除。`,
+      `确定删除任务「${row.taskCode}」？该操作为逻辑删除，其下的清洗规则将不再生效。`,
       '删除确认',
       { type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消' }
     )
@@ -301,11 +449,13 @@ async function openDetail(row: any): Promise<void> {
   detailVisible.value = true
   detailLoading.value = true
   detail.value = {}
-  try {
-    detail.value = await api.get(`/api/sync-task/${row.taskId}`)
-  } catch {
-    detailVisible.value = false
-  }
+  detailRules.value = []
+  const [task, ruleList] = await Promise.all([
+    api.get(`/api/sync-task/${row.taskId}`).catch(() => null),
+    api.get(`/api/rule/by-task/${row.taskId}`, { silent: true }).catch(() => null)
+  ])
+  detail.value = task || {}
+  detailRules.value = ruleList || []
   detailLoading.value = false
 }
 

@@ -5,7 +5,6 @@
         <div class="brand-mark">S</div>
         <div class="brand-text">
           <strong>调度平台</strong>
-          <span>Data Sync Console</span>
         </div>
       </div>
 
@@ -32,16 +31,17 @@
 
     <div class="main">
       <header class="topbar">
-        <div class="topbar-title">
-          <h2>{{ currentMeta.title }}</h2>
-          <p>{{ currentMeta.desc }}</p>
+        <div class="crumb">
+          <span>{{ currentMeta.group }}</span>
+          <span class="sep">/</span>
+          <strong>{{ currentMeta.title }}</strong>
         </div>
         <div class="topbar-right">
-          <button type="button" class="icon-btn" title="刷新当前页" @click="refresh">
+          <button type="button" class="icon-btn" title="刷新" @click="refresh">
             <el-icon><Refresh /></el-icon>
           </button>
           <div class="user-chip" @click="go('profile')">
-            <el-avatar :size="34" :src="avatarUrl">{{ initials }}</el-avatar>
+            <el-avatar :size="28" :src="avatarUrl">{{ initials }}</el-avatar>
             <div class="user-meta">
               <strong>{{ me.nickname || me.username || '未识别身份' }}</strong>
               <span>{{ me.deptName || '本地调试身份' }}</span>

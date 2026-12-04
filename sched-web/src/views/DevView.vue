@@ -5,10 +5,7 @@
     <div class="grid-2-1">
       <div class="card">
         <div class="card-head">
-          <div>
-            <h3 class="card-title">按任务执行</h3>
-            <p class="card-desc">从配置表读取任务，执行全量同步或按分片并行执行</p>
-          </div>
+          <h3 class="card-title">按任务执行</h3>
         </div>
         <el-form label-width="88px">
           <el-form-item label="目标任务">
@@ -28,40 +25,31 @@
           </el-button>
           <el-button text @click="router.push({ name: 'task' })">去配置任务</el-button>
         </div>
-        <p class="hint" style="margin-top:14px">
-          分片同步会按 MOD(CRC32(分片列), 分片数) 切片并行执行，返回每片写入行数。
-        </p>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <div>
-            <h3 class="card-title">演示任务</h3>
-            <p class="card-desc">走内置 MiniSyncRunner 的最小可用链路</p>
-          </div>
+          <h3 class="card-title">演示任务</h3>
         </div>
-        <p class="hint" style="margin-bottom:14px">
-          该入口不依赖配置表，用于快速验证 Oracle → MySQL 连通性与写入逻辑。
-        </p>
         <el-button :loading="running === 'once'" @click="runOnce">
           <el-icon><VideoPlay /></el-icon><span style="margin-left:4px">执行一次演示同步</span>
         </el-button>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card pad">
       <div class="card-head">
         <div>
           <h3 class="card-title">执行结果</h3>
-          <p class="card-desc">{{ resultTitle || '尚未执行任何任务' }}</p>
+          <p class="card-desc" v-if="resultTitle">{{ resultTitle }}</p>
         </div>
         <div class="action-row" v-if="resultText">
-          <el-tag v-if="costMs !== null" type="success" effect="light">耗时 {{ costMs }} ms</el-tag>
+          <el-tag v-if="costMs !== null" type="success" effect="plain">耗时 {{ costMs }} ms</el-tag>
           <el-button text @click="clearResult">清空</el-button>
         </div>
       </div>
       <pre v-if="resultText" class="json-box">{{ resultText }}</pre>
-      <div v-else class="empty-hint">执行上方任一操作后，这里会展示接口返回的原始 JSON</div>
+      <div v-else class="empty-hint">暂无结果</div>
     </div>
   </div>
 </template>

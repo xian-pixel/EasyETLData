@@ -28,11 +28,11 @@
             <span class="mono">{{ scope.row.requestUri }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="结果" width="80" align="center">
+        <el-table-column label="结果" width="90">
           <template #default="scope">
-            <el-tag size="small" effect="light" :type="scope.row.resultStatus === 1 ? 'success' : 'danger'">
+            <span class="status-text" :class="scope.row.resultStatus === 1 ? 'ok' : 'fail'">
               {{ scope.row.resultStatus === 1 ? '成功' : '失败' }}
-            </el-tag>
+            </span>
           </template>
         </el-table-column>
         <el-table-column label="耗时" width="90" align="right">
@@ -46,7 +46,7 @@
             <el-button link type="primary" @click="openDetail(scope.row)">详情</el-button>
           </template>
         </el-table-column>
-        <template #empty><div class="empty-hint">暂无操作日志</div></template>
+        <template #empty><div class="empty-hint">暂无数据</div></template>
       </el-table>
 
       <el-pagination v-model:current-page="pageNum" v-model:page-size="pageSize"
